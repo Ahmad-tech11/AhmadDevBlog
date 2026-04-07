@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechBlog | Computer Science Student Blog - Programming, AI, Cybersecurity & Emerging Tech</title>
+    <meta name="description" content="A modern Computer Science student blog exploring programming, artificial intelligence, cybersecurity, cloud computing, IoT, machine learning, and blockchain technology.">
+    <meta name="keywords" content="computer science blog, programming tutorials, artificial intelligence, machine learning, cybersecurity, cloud computing, IoT, blockchain technology, software development, coding, tech blog">
+    <meta name="author" content="Alex - Computer Science Student">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                        accent: '#ec4899',
+                        dark: '#0f172a',
+                        light: '#f8fafc'
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'fade-in': 'fadeIn 0.8s ease-out',
+                        'slide-up': 'slideUp 0.8s ease-out',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(30px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .gradient-bg { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); }
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.25);
+        }
+        .nav-link { position: relative; }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background: linear-gradient(90deg, #6366f1, #ec4899);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+        .btn-glow:hover { box-shadow: 0 0 20px rgba(99, 102, 241, 0.5); }
+        .hero-pattern {
+            background-image: radial-gradient(circle at 1px 1px, rgba(99, 102, 241, 0.15) 1px, transparent 0);
+            background-size: 40px 40px;
+        }
+        .blob {
+            position: absolute;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: float 8s ease-in-out infinite;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-effect border-b border-slate-200/50 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center gap-3 cursor-pointer" onclick="showPage('home')">
+                    <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <span class="font-bold text-2xl gradient-text">TechBlog</span>
+                </div>
+                
+                <div class="hidden md:flex space-x-8">
+                    <button onclick="showPage('home')" class="nav-link text-slate-600 hover:text-primary font-medium transition-colors" data-page="home">Home</button>
+                    <button onclick="showPage('blogs')" class="nav-link text-slate-600 hover:text-primary font-medium transition-colors" data-page="blogs">Blogs</button>
+                    <button onclick="showPage('about')" class="nav-link text-slate-600 hover:text-primary font-medium transition-colors" data-page="about">About</button>
+                    <button onclick="showPage('contact')" class="nav-link text-slate-600 hover:text-primary font-medium transition-colors" data-page="contact">Contact</button>
+                </div>
+
+                <div class="md:hidden">
+                    <button onclick="toggleMobileMenu()" class="text-slate-600 hover:text-primary transition-colors">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden glass-effect border-t border-slate-200/50">
+            <div class="px-4 pt-2 pb-6 space-y-2">
+                <button onclick="showPage('home')" class="block w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-primary/10 hover:text-primary transition-all">Home</button>
+                <button onclick="showPage('blogs')" class="block w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-primary/10 hover:text-primary transition-all">Blogs</button>
+                <button onclick="showPage('about')" class="block w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-primary/10 hover:text-primary transition-all">About</button>
+                <button onclick="showPage('contact')" class="block w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-primary/10 hover:text-primary transition-all">Contact</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-20 min-h-screen">
+        
+        <!-- HOME PAGE -->
+        <section id="home" class="page-section">
+            <!-- Hero Section -->
+            <div class="relative overflow-hidden bg-white hero-pattern">
+                <div class="blob bg-primary w-96 h-96 rounded-full -top-20 -left-20"></div>
+                <div class="blob bg-secondary w-80 h-80 rounded-full top-40 right-0 delay-1000"></div>
+                
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32 relative z-10">
+                    <div class="grid lg:grid-cols-2 gap-12 items-center">
+                        <div class="animate-slide-up">
+                            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary font-semibold text-sm mb-6 border border-primary/20">
+                                <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                                Welcome to my Tech Space
+                            </div>
+                            <h1 class="text-5xl lg:text-7xl font-bold leading-tight mb-6">
+                                Exploring <span class="gradient-text">Computer Science</span> & Beyond
+                            </h1>
+                            <p class="text-xl text-slate-600 mb-8 leading-relaxed max-w-lg">
+                                A personal blog dedicated to technology, programming, and modern computing trends. Join me on a journey through cybersecurity, AI, IoT, and emerging technologies.
+                            </p>
+                            <div class="flex flex-wrap gap-4">
+                                <button onclick="showPage('blogs')" class="gradient-bg text-white px-8 py-4 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all btn-glow flex items-center gap-2">
+                                    Explore Articles <i class="fas fa-arrow-right"></i>
+                                </button>
+                                <button onclick="showPage('about')" class="px-8 py-4 rounded-xl font-semibold border-2 border-slate-200 hover:border-primary hover:text-primary transition-all flex items-center gap-2">
+                                    About Me <i class="fas fa-user"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="relative animate-float hidden lg:block">
+                            <div class="relative rounded-2xl overflow-hidden shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-500">
+                                <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&h=600&fit=crop" alt="Coding Setup" class="w-full h-auto object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-t from-dark/60 to-transparent"></div>
+                                <div class="absolute bottom-6 left-6 right-6 text-white">
+                                    <div class="flex items-center gap-3 mb-2">
+                                        <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-medium">Featured</span>
+                                    </div>
+                                    <h3 class="text-xl font-bold">The Future of AI in Software Development</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Blogs Section -->
+            <div class="py-24 bg-slate-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16">
+                        <h2 class="text-4xl font-bold mb-4 gradient-text inline-block">Featured Articles</h2>
+                        <p class="text-slate-600 max-w-2xl mx-auto text-lg">Discover the latest insights in technology and computer science</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Featured Card 1 -->
+                        <article class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover group cursor-pointer" onclick="window.location.href='articles/cybersecurity-2024.html'">
+                            <div class="relative h-48 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&h=400&fit=crop" alt="Cybersecurity" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                                <div class="absolute top-4 left-4">
+                                    <span class="px-3 py-1 rounded-full bg-red-500/90 text-white text-xs font-bold backdrop-blur-sm">Security</span>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2 text-slate-800 group-hover:text-primary transition-colors">Cybersecurity in 2024</h3>
+                                <p class="text-slate-600 mb-4 line-clamp-2">Exploring modern threats and defense mechanisms in the ever-evolving digital landscape.</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-slate-400">5 min read</span>
+                                    <span class="text-primary font-semibold text-sm group-hover:translate-x-2 transition-transform flex items-center gap-1">
+                                        Read More <i class="fas fa-arrow-right text-xs"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Featured Card 2 -->
+                        <article class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover group cursor-pointer" onclick="window.location.href='articles/machine-learning-basics.html'">
+                            <div class="relative h-48 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&h=400&fit=crop" alt="AI" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                                <div class="absolute top-4 left-4">
+                                    <span class="px-3 py-1 rounded-full bg-purple-500/90 text-white text-xs font-bold backdrop-blur-sm">AI</span>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2 text-slate-800 group-hover:text-primary transition-colors">Machine Learning Basics</h3>
+                                <p class="text-slate-600 mb-4 line-clamp-2">A comprehensive guide to understanding neural networks and deep learning fundamentals.</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-slate-400">8 min read</span>
+                                    <span class="text-primary font-semibold text-sm group-hover:translate-x-2 transition-transform flex items-center gap-1">
+                                        Read More <i class="fas fa-arrow-right text-xs"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Featured Card 3 -->
+                        <article class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover group cursor-pointer" onclick="window.location.href='articles/iot-revolution.html'">
+                            <div class="relative h-48 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&h=400&fit=crop" alt="IoT" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                                <div class="absolute top-4 left-4">
+                                    <span class="px-3 py-1 rounded-full bg-green-500/90 text-white text-xs font-bold backdrop-blur-sm">IoT</span>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2 text-slate-800 group-hover:text-primary transition-colors">Internet of Things Revolution</h3>
+                                <p class="text-slate-600 mb-4 line-clamp-2">How connected devices are transforming our homes, cities, and industries.</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-slate-400">6 min read</span>
+                                    <span class="text-primary font-semibold text-sm group-hover:translate-x-2 transition-transform flex items-center gap-1">
+                                        Read More <i class="fas fa-arrow-right text-xs"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="text-center mt-12">
+                        <button onclick="showPage('blogs')" class="inline-flex items-center gap-2 px-8 py-3 rounded-full border-2 border-primary text-primary font-semibold hover:bg-primary hover:text-white transition-all">
+                            View All Articles <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BLOGS PAGE -->
+        <section id="blogs" class="page-section hidden">
+            <div class="bg-white py-16 border-b border-slate-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center">
+                        <h1 class="text-5xl font-bold mb-4 gradient-text">All Articles</h1>
+                        <p class="text-xl text-slate-600 max-w-2xl mx-auto">Deep dives into computer science, emerging technologies, and programming concepts.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="py-16 bg-slate-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Filter Tags -->
+                    <div class="flex flex-wrap justify-center gap-3 mb-12">
+                        <button class="px-6 py-2 rounded-full bg-primary text-white font-medium shadow-lg transform hover:scale-105 transition-all">All</button>
+                        <button class="px-6 py-2 rounded-full bg-white text-slate-600 font-medium shadow-md hover:shadow-lg hover:text-primary transform hover:scale-105 transition-all">Security</button>
+                        <button class="px-6 py-2 rounded-full bg-white text-slate-600 font-medium shadow-md hover:shadow-lg hover:text-primary transform hover:scale-105 transition-all">AI/ML</button>
+                        <button class="px-6 py-2 rounded-full bg-white text-slate-600 font-medium shadow-md hover:shadow-lg hover:text-primary transform hover:scale-105 transition-all">Cloud</button>
+                        <button class="px-6 py-2 rounded-full bg-white text-slate-600 font-medium shadow-md hover:shadow-lg hover:text-primary transform hover:scale-105 transition-all">Blockchain</button>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Blog Card 1 -->
+                        <article class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover group cursor-pointer" onclick="window.location.href='articles/zero-trust-architecture.html'">
+                            <div class="relative h-56 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&h=400&fit=crop" alt="Cybersecurity" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                            </div>
+                            <div class="p-6">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <span class="px-3 py-1 rounded-full bg-red-100 text-red-600 text-xs font-bold">Cybersecurity</span>
+                                    <span class="text-xs text-slate-400">Jan 15, 2024</span>
+                                </div>
+                                <h3 class="text-xl font-bold mb-3 text-slate-800 group-hover:text-primary transition-colors">Zero Trust Architecture</h3>
+                                <p class="text-slate-600 mb-4 line-clamp-3">Understanding the principles of zero trust security models and implementing them in modern enterprise environments.</p>
+                                <button class="w-full py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2 group-hover:shadow-lg">
+                                    Read Article <i class="fas fa-arrow-right text-sm group-hover:translate-x-1 transition-transform"></i>
+                                </button>
+                            </div>
+                        </article>
+
+                        <!-- Blog Card 2 -->
+                        <article class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover group cursor-pointer" onclick="window.location.href='articles/neural-networks.html'">
+                            <div class="relative h-56 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&h=400&fit=crop" alt="AI" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                            </div>
+                            <div class="p-6">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">AI</span>
+                                    <span class="text-xs text-slate-400">Jan 12, 2024</span>
+                                </div>
+                                <h3 class="text-xl font-bold mb-3 text-slate-800 group-hover:text-primary transition-colors">Neural Networks Explained</h3>
+                                <p class="text-slate-600 mb-4 line-clamp-3">A beginner-friendly guide to understanding how artificial neural networks learn and make predictions.</p>
+                                <button class="w-full py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2 group-hover:shadow-lg">
+                                    Read Article <i class="fas fa-arrow-right text-sm group-hover:translate-x-1 transition-transform"></i>
+                                </button>
+                            </div>
+                        </article>
+
+                        <!-- Blog Card 3 -->
+                        <article class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover group cursor-pointer" onclick="window.location.href='articles/smart-home-security.html'">
+                            <div class="relative h-56 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&h=400&fit=crop" alt="IoT" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                            </div>
+                            <div class="p-6">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <span class="px-3 py-1 rounded-full bg-green-100 text-green-600 text-xs font-bold">IoT</span>
+                                    <span class="text-xs text-slate-400">Jan 10, 2024</span>
+                                </div>
+                                <h3 class="text-xl font-bold mb-3 text-slate-800 group-hover:text-primary transition-colors">Smart Home Security</h3>
+                                <p class="text-slate-600 mb-4 line-clamp-3">Securing your IoT devices: Best practices for protecting smart home ecosystems from cyber threats.</p>
+                                <button class="w-full py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2 group-hover:shadow-lg">
+                                    Read Article <i class="fas fa-arrow-right text-sm group-hover:translate-x-1 transition-transform"></i>
+                                </button>
+                            </div>
+                        </article>
+
+                        <!-- Blog Card 4 -->
+                        <article class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover group cursor-pointer" onclick="window.location.href='articles/cloud-native-apps.html'">
+                            <div class="relative h-56 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600&h=400&fit=crop" alt="Cloud" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                            </div>
+                            <div class="p-6">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">Cloud</span>
+                                    <span class="text-xs text-slate-400">Jan 8, 2024</span>
+                                </div>
+                                <h3 class="text-xl font-bold mb-3 text-slate-800 group-hover:text-primary transition-colors">Cloud Native Applications</h3>
+                                <p class="text-slate-600 mb-4 line-clamp-3">Building scalable applications with microservices architecture and container orchestration.</p>
+                                <button class="w-full py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2 group-hover:shadow-lg">
+                                    Read Article <i class="fas fa-arrow-right text-sm group-hover:translate-x-1 transition-transform"></i>
+                                </button>
+                            </div>
+                        </article>
+
+                        <!-- Blog Card 5 -->
+                        <article class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover group cursor-pointer" onclick="window.location.href='articles/data-preprocessing.html'">
+                            <div class="relative h-56 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&h=400&fit=crop" alt="ML" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                            </div>
+                            <div class="p-6">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <span class="px-3 py-1 rounded-full bg-yellow-100 text-yellow-600 text-xs font-bold">ML</span>
+                                    <span class="text-xs text-slate-400">Jan 5, 2024</span>
+                                </div>
+                                <h3 class="text-xl font-bold mb-3 text-slate-800 group-hover:text-primary transition-colors">Data Preprocessing</h3>
+                                <p class="text-slate-600 mb-4 line-clamp-3">Essential techniques for cleaning and preparing data for machine learning models.</p>
+                                <button class="w-full py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2 group-hover:shadow-lg">
+                                    Read Article <i class="fas fa-arrow-right text-sm group-hover:translate-x-1 transition-transform"></i>
+                                </button>
+                            </div>
+                        </article>
+
+                        <!-- Blog Card 6 -->
+                        <article class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover group cursor-pointer" onclick="window.location.href='articles/web3-development.html'">
+                            <div class="relative h-56 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=600&h=400&fit=crop" alt="Blockchain" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                            </div>
+                            <div class="p-6">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold">Blockchain</span>
+                                    <span class="text-xs text-slate-400">Jan 3, 2024</span>
+                                </div>
+                                <h3 class="text-xl font-bold mb-3 text-slate-800 group-hover:text-primary transition-colors">Web3 Development</h3>
+                                <p class="text-slate-600 mb-4 line-clamp-3">Introduction to decentralized applications and smart contract development on Ethereum.</p>
+                                <button class="w-full py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2 group-hover:shadow-lg">
+                                    Read Article <i class="fas fa-arrow-right text-sm group-hover:translate-x-1 transition-transform"></i>
+                                </button>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT PAGE -->
+        <section id="about" class="page-section hidden">
+            <div class="bg-white py-16 border-b border-slate-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center">
+                        <h1 class="text-5xl font-bold mb-4 gradient-text">About Me</h1>
+                        <p class="text-xl text-slate-600">Computer Science Student & Tech Enthusiast</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="py-16 bg-slate-50">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+                        <div class="grid lg:grid-cols-5 gap-0">
+                            <div class="lg:col-span-2 bg-gradient-to-br from-primary/5 to-secondary/5 p-8 flex flex-col items-center justify-center">
+                                <div class="relative w-64 h-64 rounded-2xl overflow-hidden shadow-2xl border-4 border-white">
+                                    <img src="images/new image.jpeg" alt="Profile" class="w-full h-full object-cover">
+                                </div>
+                                <div class="mt-8 flex gap-4">
+                                    <a href="#" class="w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-slate-600 hover:text-primary transition-all">
+                                        <i class="fab fa-github text-xl"></i>
+                                    </a>
+                                    <a href="#" class="w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-slate-600 hover:text-blue-500 transition-all">
+                                        <i class="fab fa-linkedin text-xl"></i>
+                                    </a>
+                                    <a href="#" class="w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-slate-600 hover:text-sky-500 transition-all">
+                                        <i class="fab fa-twitter text-xl"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="lg:col-span-3 p-8 lg:p-12">
+                                <div class="mb-8">
+                                    <h2 class="text-3xl font-bold text-slate-800 mb-2">Hello, I'm Muhammad Ahmad</h2>
+                                    <p class="text-primary font-semibold text-lg">Computer Science Student & Blogger</p>
+                                </div>
+                                <div class="space-y-6 text-slate-600 leading-relaxed">
+                                    <p class="text-lg">
+                                        I'm a passionate <span class="font-semibold text-slate-800">Computer Science student</span> currently pursuing my degree with a deep fascination for technology and its potential to transform our world.
+                                    </p>
+                                    <p>
+                                        Through this blog, I aim to share my learning experiences and insights about <span class="font-semibold text-slate-800">modern computing trends</span>.
+                                    </p>
+                                </div>
+                                <div class="grid grid-cols-3 gap-6 mt-10 pt-10 border-t border-slate-200">
+                                    <div class="text-center">
+                                        <div class="text-3xl font-bold gradient-text">50+</div>
+                                        <div class="text-sm text-slate-500 mt-1">Articles Written</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-3xl font-bold gradient-text">3rd</div>
+                                        <div class="text-sm text-slate-500 mt-1">Year Student</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-3xl font-bold gradient-text">10k+</div>
+                                        <div class="text-sm text-slate-500 mt-1">Readers</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT PAGE -->
+        <section id="contact" class="page-section hidden">
+            <div class="bg-white py-16 border-b border-slate-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center">
+                        <h1 class="text-5xl font-bold mb-4 gradient-text">Get In Touch</h1>
+                        <p class="text-xl text-slate-600">Have a question or want to collaborate? Let's talk!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="py-16 bg-slate-50">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid lg:grid-cols-5 gap-8">
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="bg-white p-8 rounded-2xl shadow-lg card-hover">
+                                <div class="w-14 h-14 rounded-xl gradient-bg flex items-center justify-center text-white text-2xl mb-4">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-slate-800 mb-2">Email</h3>
+                                <a href="mailto:muhammadahmadch101@gmail.com" class="text-primary font-semibold hover:underline">muhammadahmadch101@gmail.com</a>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-3">
+                            <div class="bg-white p-8 lg:p-12 rounded-2xl shadow-xl">
+                                <h2 class="text-2xl font-bold text-slate-800 mb-6">Send a Message</h2>
+                                <form class="space-y-6" onsubmit="event.preventDefault(); alert('Message sent!');">
+                                    <div class="grid md:grid-cols-2 gap-6">
+                                        <input type="text" placeholder="Your Name" required class="w-full px-4 py-4 rounded-xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none">
+                                        <input type="email" placeholder="Email Address" required class="w-full px-4 py-4 rounded-xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none">
+                                    </div>
+                                    <input type="text" placeholder="Subject" required class="w-full px-4 py-4 rounded-xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none">
+                                    <textarea rows="5" placeholder="Your Message" required class="w-full px-4 py-4 rounded-xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none resize-none"></textarea>
+                                    <button type="submit" class="w-full py-4 rounded-xl gradient-bg text-white font-bold text-lg shadow-lg hover:shadow-xl transition-all">
+                                        Send Message <i class="fas fa-paper-plane ml-2"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div class="col-span-2">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center text-white font-bold">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <span class="font-bold text-2xl">TechBlog</span>
+                    </div>
+                    <p class="text-slate-400 max-w-sm">
+                        A personal Computer Science blog exploring technology, programming, and modern computing trends.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-slate-400">
+                        <li><button onclick="showPage('home')" class="hover:text-white transition-colors">Home</button></li>
+                        <li><button onclick="showPage('blogs')" class="hover:text-white transition-colors">Blogs</button></li>
+                        <li><button onclick="showPage('about')" class="hover:text-white transition-colors">About</button></li>
+                        <li><button onclick="showPage('contact')" class="hover:text-white transition-colors">Contact</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Connect</h4>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-primary transition-all">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-blue-500 transition-all">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 pt-8 text-center text-slate-400 text-sm">
+                © 2024 TechBlog. All rights reserved. Built with passion by a CS Student.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function showPage(pageName) {
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(pageName).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('text-primary');
+                link.classList.add('text-slate-600');
+            });
+            
+            const activeLink = document.querySelector(`[data-page="${pageName}"]`);
+            if (activeLink) {
+                activeLink.classList.remove('text-slate-600');
+                activeLink.classList.add('text-primary');
+            }
+            
+            document.getElementById('mobile-menu').classList.add('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-md');
+            } else {
+                navbar.classList.remove('shadow-md');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            showPage('home');
+        });
+    </script>
+</body>
+</html>

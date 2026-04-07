@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Preprocessing | TechBlog</title>
+    <meta name="description" content="Essential techniques for cleaning and preparing data for machine learning models.">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                        accent: '#ec4899',
+                        dark: '#0f172a',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .gradient-text {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .gradient-bg { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); }
+        .prose p { margin-bottom: 1.5rem; line-height: 1.8; color: #475569; }
+        .prose h2 { font-size: 1.875rem; font-weight: 700; color: #1e293b; margin-top: 2.5rem; margin-bottom: 1rem; }
+        .prose h3 { font-size: 1.5rem; font-weight: 600; color: #334155; margin-top: 2rem; margin-bottom: 0.75rem; }
+        .prose ul { margin-bottom: 1.5rem; padding-left: 1.5rem; }
+        .prose li { margin-bottom: 0.5rem; color: #475569; }
+        .prose strong { color: #1e293b; }
+        .nav-link { position: relative; }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background: linear-gradient(90deg, #6366f1, #ec4899);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            margin: 1.5rem 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="../index.html" class="flex items-center gap-3">
+                    <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <span class="font-bold text-2xl gradient-text">TechBlog</span>
+                </a>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="../index.html" class="nav-link text-slate-600 hover:text-primary font-medium transition-colors">Home</a>
+                    <a href="../index.html#blogs" class="nav-link text-slate-600 hover:text-primary font-medium transition-colors">Blogs</a>
+                    <a href="../index.html#about" class="nav-link text-slate-600 hover:text-primary font-medium transition-colors">About</a>
+                    <a href="../index.html#contact" class="nav-link text-slate-600 hover:text-primary font-medium transition-colors">Contact</a>
+                </div>
+
+                <div class="md:hidden">
+                    <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="text-slate-600 hover:text-primary">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-200">
+            <div class="px-4 pt-2 pb-6 space-y-2">
+                <a href="../index.html" class="block px-3 py-2 rounded-lg text-slate-600 hover:bg-primary/10 hover:text-primary">Home</a>
+                <a href="../index.html#blogs" class="block px-3 py-2 rounded-lg text-slate-600 hover:bg-primary/10 hover:text-primary">Blogs</a>
+                <a href="../index.html#about" class="block px-3 py-2 rounded-lg text-slate-600 hover:bg-primary/10 hover:text-primary">About</a>
+                <a href="../index.html#contact" class="block px-3 py-2 rounded-lg text-slate-600 hover:bg-primary/10 hover:text-primary">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Article Header -->
+    <header class="pt-32 pb-16 bg-white border-b border-slate-200">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center gap-2 mb-6">
+                <a href="../index.html#blogs" class="text-primary hover:underline text-sm font-medium">← Back to Articles</a>
+            </div>
+            <div class="flex items-center gap-3 mb-4">
+                <span class="px-3 py-1 rounded-full bg-yellow-100 text-yellow-600 text-sm font-bold">ML</span>
+                <span class="text-slate-400 text-sm">January 5, 2024</span>
+                <span class="text-slate-400 text-sm">•</span>
+                <span class="text-slate-400 text-sm">7 min read</span>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-800 mb-6 leading-tight">Data Preprocessing: The Foundation of Successful Machine Learning</h1>
+            <div class="flex items-center gap-4">
+                <img src="images/new image.jpeg" alt="Author" class="w-12 h-12 rounded-full object-cover">
+                <div>
+                    <p class="font-semibold text-slate-800">Muhammad Ahmad</p>
+                    <p class="text-sm text-slate-500">Computer Science Student & Data Enthusiast</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Article Content -->
+    <article class="py-12 bg-slate-50">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=1200&h=600&fit=crop" alt="Data Preprocessing" class="w-full h-64 md:h-96 object-cover">
+                
+                <div class="p-8 md:p-12">
+                    <div class="prose max-w-none">
+                        <p class="text-xl text-slate-600 leading-relaxed mb-6">
+                            "Garbage in, garbage out" is especially true in machine learning. Data preprocessing—the process of cleaning, transforming, and organizing raw data—is often 80% of a data scientist's work. Mastering these techniques is essential for building accurate, reliable models.
+                        </p>
+
+                        <h2>Why Preprocessing Matters</h2>
+                        <p>
+                            Real-world data is messy: missing values, inconsistent formats, outliers, and irrelevant features can severely degrade model performance. Proper preprocessing:
+                        </p>
+                        <ul class="list-disc">
+                            <li>Improves model accuracy and generalization</li>
+                            <li>Reduces training time and computational cost</li>
+                            <li>Prevents algorithmic bias from skewed data</li>
+                            <li>Enables compatibility with algorithm requirements</li>
+                        </ul>
+
+                        <h2>Core Preprocessing Techniques</h2>
+                        
+                        <h3>1. Handling Missing Data</h3>
+                        <p>
+                            Missing values are common. Strategies include:
+                        </p>
+                        <ul class="list-disc">
+                            <li><strong>Deletion:</strong> Remove rows/columns with missing values (simple but may lose information)</li>
+                            <li><strong>Imputation:</strong> Fill with mean, median, mode, or predicted values</li>
+                            <li><strong>Advanced Methods:</strong> KNN imputation, MICE, or model-based approaches</li>
+                        </ul>
+
+                        <div class="code-block">
+                            <pre># Handling missing values with pandas & sklearn
+import pandas as pd
+from sklearn.impute import SimpleImputer
+
+# Load data
+df = pd.read_csv('data.csv')
+
+# Simple imputation with median
+imputer = SimpleImputer(strategy='median')
+df[['age', 'income']] = imputer.fit_transform(df[['age', 'income']])
+
+# Or drop rows with any missing values
+df_clean = df.dropna()</pre>
+                        </div>
+
+                        <h3>2. Encoding Categorical Variables</h3>
+                        <p>
+                            Most ML algorithms require numerical input. Common encoding methods:
+                        </p>
+                        <ul class="list-disc">
+                            <li><strong>Label Encoding:</strong> Assign integers to categories (ordinal data)</li>
+                            <li><strong>One-Hot Encoding:</strong> Create binary columns for each category (nominal data)</li>
+                            <li><strong>Target Encoding:</strong> Replace categories with mean target value (use with caution)</li>
+                        </ul>
+
+                        <h3>3. Feature Scaling</h3>
+                        <p>
+                            Algorithms sensitive to feature magnitude (SVM, KNN, neural networks) require scaled features:
+                        </p>
+                        <ul class="list-disc">
+                            <li><strong>Normalization (Min-Max):</strong> Scales features to [0, 1] range</li>
+                            <li><strong>Standardization (Z-score):</strong> Centers data with mean=0, std=1</li>
+                            <li><strong>Robust Scaling:</strong> Uses median and IQR, resistant to outliers</li>
+                        </ul>
+
+                        <div class="code-block">
+                            <pre># Feature scaling with sklearn
+from sklearn.preprocessing import StandardScaler, MinMaxScaler
+
+# Standardization
+scaler_std = StandardScaler()
+X_scaled = scaler_std.fit_transform(X)
+
+# Normalization
+scaler_minmax = MinMaxScaler(feature_range=(0, 1))
+X_normalized = scaler_minmax.fit_transform(X)</pre>
+                        </div>
+
+                        <h3>4. Handling Outliers</h3>
+                        <p>
+                            Outliers can skew models. Detection methods include:
+                        </p>
+                        <ul class="list-disc">
+                            <li><strong>Statistical:</strong> Z-score, IQR method</li>
+                            <li><strong>Visualization:</strong> Box plots, scatter plots</li>
+                            <li><strong>Algorithmic:</strong> Isolation Forest, DBSCAN</li>
+                        </ul>
+                        <p>
+                            Treatment options: remove, cap/floor values, transform (log, square root), or use robust algorithms.
+                        </p>
+
+                        <h2>Advanced Preprocessing Strategies</h2>
+                        
+                        <h3>Feature Engineering</h3>
+                        <p>
+                            Create new features from existing ones to capture domain knowledge:
+                        </p>
+                        <ul class="list-disc">
+                            <li>Polynomial features for non-linear relationships</li>
+                            <li>Interaction terms between variables</li>
+                            <li>Date/time features (day of week, hour, season)</li>
+                            <li>Text features (TF-IDF, word embeddings)</li>
+                        </ul>
+
+                        <h3>Dimensionality Reduction</h3>
+                        <p>
+                            Reduce feature count while preserving information:
+                        </p>
+                        <ul class="list-disc">
+                            <li><strong>PCA:</strong> Linear transformation to orthogonal components</li>
+                            <li><strong>t-SNE/UMAP:</strong> Non-linear techniques for visualization</li>
+                            <li><strong>Feature Selection:</strong> Remove irrelevant/redundant features</li>
+                        </ul>
+
+                        <h2>Best Practices Pipeline</h2>
+                        <ol class="list-decimal pl-6 mb-6 space-y-2 text-slate-600">
+                            <li>Understand your data: explore distributions, correlations, missingness</li>
+                            <li>Split data BEFORE preprocessing to avoid data leakage</li>
+                            <li>Fit transformers on training data only, then apply to test/validation</li>
+                            <li>Document all preprocessing steps for reproducibility</li>
+                            <li>Validate preprocessing impact with ablation studies</li>
+                        </ol>
+
+                        <h2>Common Pitfalls to Avoid</h2>
+                        <ul class="list-disc">
+                            <li><strong>Data Leakage:</strong> Using test data statistics during training preprocessing</li>
+                            <li><strong>Over-Engineering:</strong> Adding complex features without validation</li>
+                            <li><strong>Ignoring Domain Knowledge:</strong> Automated preprocessing may miss context</li>
+                            <li><strong>One-Size-Fits-All:</strong> Different algorithms have different preprocessing needs</li>
+                        </ul>
+
+                        <div class="bg-yellow-50 p-6 rounded-xl mt-8 border-l-4 border-yellow-500">
+                            <p class="text-slate-700 italic mb-0">
+                                "The most important part of the machine learning process is the data." — Andrew Ng
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Tags -->
+                    <div class="mt-10 pt-8 border-t border-slate-200">
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-sm">#DataScience</span>
+                            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-sm">#MachineLearning</span>
+                            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-sm">#DataPreprocessing</span>
+                            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-sm">#Python</span>
+                        </div>
+                    </div>
+
+                    <!-- Share -->
+                    <div class="mt-8 flex items-center gap-4">
+                        <span class="font-semibold text-slate-700">Share this article:</span>
+                        <button class="w-10 h-10 rounded-full bg-blue-500 text-white hover:bg-blue-600 transition-colors flex items-center justify-center">
+                            <i class="fab fa-twitter"></i>
+                        </button>
+                        <button class="w-10 h-10 rounded-full bg-blue-700 text-white hover:bg-blue-800 transition-colors flex items-center justify-center">
+                            <i class="fab fa-linkedin-in"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Articles -->
+            <div class="mt-12">
+                <h3 class="text-2xl font-bold text-slate-800 mb-6">Related Articles</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <a href="machine-learning-basics.html" class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all group">
+                        <span class="text-purple-500 text-sm font-bold">AI/ML</span>
+                        <h4 class="text-xl font-bold text-slate-800 mt-2 group-hover:text-primary transition-colors">Machine Learning Basics</h4>
+                        <p class="text-slate-600 mt-2 text-sm">A comprehensive guide to understanding ML fundamentals...</p>
+                    </a>
+                    <a href="neural-networks.html" class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all group">
+                        <span class="text-purple-500 text-sm font-bold">AI</span>
+                        <h4 class="text-xl font-bold text-slate-800 mt-2 group-hover:text-primary transition-colors">Neural Networks Explained</h4>
+                        <p class="text-slate-600 mt-2 text-sm">A beginner-friendly guide to neural networks...</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-slate-400">© 2024 TechBlog. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
